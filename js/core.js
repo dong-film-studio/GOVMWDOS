@@ -10,6 +10,7 @@ const THEMES={Default:null,Midnight:{bg:"#0B1020",ln:"#232B45",tx:"#E6EAF7",mu:"
 const COLS=[["plain",""],["amber","#E8A33D"],["cyan","#4FC3D9"],["green","#7BC47F"],["red","#E5534B"],["violet","#A78BFA"],["pink","#F28DB2"]];
 MWD.full=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{(root.requestFullscreen||root.webkitRequestFullscreen||(()=>{})).call(root,{navigationUI:"hide"});navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}};
 MWD.start=C=>{
+ const resume=(()=>{try{return JSON.parse(store(C.key+".open"))}catch(e){return null}})();
  const K=MWD.key=C.key,st={open:[],notes:[]},lanes=$("#lanes"),tabs=$("#tabs"),cmd=$("#cmd"),home=$("#home"),Q=new URLSearchParams(location.search);
  const cfg=J(K+".cfg",{theme:"Default",ac:"",fs:15,rad:4,lanes:0,h12:0,name:"",tight:0,nocur:0}),T=J(K+".tiles",{order:[],hidden:[],custom:{},over:{}});
  const saveCfg=()=>store(K+".cfg",JSON.stringify(cfg)),saveT=MWD.saveTiles=()=>store(K+".tiles",JSON.stringify(T));
@@ -19,7 +20,7 @@ MWD.start=C=>{
   cfg.ac?root.style.setProperty("--ac",cfg.ac):root.style.removeProperty("--ac");root.style.setProperty("--fs",cfg.fs+"px");root.style.setProperty("--rad",cfg.rad+"px");
   document.body.classList.toggle("tight",!!cfg.tight);document.body.classList.toggle("nocur",!!cfg.nocur);if(st.open)layout();clk()}
  MWD.setAccent=c=>{cfg.ac=c;saveCfg();applyCfg()};
- const refresh=id=>{const L=st.open.find(l=>l.id===id);if(L){L.body.innerHTML="";APPS[id].render(L.body,L)}};
+ const refresh=id=>{const L=st.open.find(l=>l.id===id);if(L){L.body.innerHTML="";try{APPS[id].render(L.body,L)}catch(e){L.body.append(h("p","mu","This app hit an error and could not load."));console.error(e)}}};
  const notify=x=>{st.notes.push({t:new Date().toTimeString().slice(0,5),x:esc(x)});refresh("inbox");layout()};
  APPS.inbox={label:"Lane 00",desc:"quiet notifications",cap:"quiet",glyph:"inbox",render(b){if(!st.notes.length)b.append(h("p","mu","Nothing waiting. Nothing will interrupt you."));st.notes.slice().reverse().forEach(n=>b.append(h("div","ni",`<span class="m mu">${n.t}</span><span>${n.x}</span>`)))}};
  const grp=(b,t,items,cur,fn)=>{b.append(h("div","cap2 m",t));items.forEach(([n,v])=>{const x=h("button","chip"+(String(cur)===String(v)?" on":""),n);x.onclick=()=>{fn(v);saveCfg();applyCfg();refresh("settings")};b.append(x)})};
@@ -42,12 +43,12 @@ MWD.start=C=>{
  function layout(){const n=visible();root.style.setProperty("--lw",n===1?"calc(100% - 44px)":100/n+"%");
   lanes.querySelectorAll(".ghost").forEach(g=>g.remove());if(st.open.length<n+1)lanes.append(h("section","ln ghost",`<div class="big m">${pad(st.open.length+1)}</div><div>Type below, or press Home, to open something here.</div>`));
   tabs.innerHTML="";st.open.forEach((L,i)=>{const t=h("button","tab",`<span>${pad(i+1)}</span>${esc(APPS[L.id].label)}`);t.onclick=()=>go(L);L.tab=t;tabs.append(t)});
-  const q=h("button","tab"+(st.notes.length?" on":""),`<span>00</span>${st.notes.length?"<b></b>":""}`);q.setAttribute("aria-label","Lane 00, "+st.notes.length+" waiting");q.onclick=()=>open("inbox");tabs.append(q);mark()}
+  const q=h("button","tab"+(st.notes.length?" on":""),`<span>00</span>${st.notes.length?"<b></b>":""}`);q.setAttribute("aria-label","Lane 00, "+st.notes.length+" waiting");q.onclick=()=>open("inbox");tabs.append(q);mark();store(K+".open",JSON.stringify(st.open.map(l=>l.id)))}
  function mark(){const lw=(st.open[0]&&st.open[0].el.offsetWidth)||1,i=Math.round(lanes.scrollLeft/lw),n=visible();st.open.forEach((L,k)=>L.tab&&L.tab.classList.toggle("on",k>=i&&k<i+n))}
  const go=L=>L.el.scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"});
  function maxi(id){const L=st.open.find(l=>l.id===id);if(!L)return;const on=!L.el.classList.contains("max");st.open.forEach(l=>{const m=l===L&&on;l.el.classList.toggle("max",m);l.mx.textContent=m?"⤡":"⤢";l.mx.setAttribute("aria-label",(m?"Restore ":"Maximise ")+APPS[l.id].label)});showHome(0)}
  function open(id,quiet){id=ALIAS[id]||id;const a=APPS[id];if(!a)return false;let L=st.open.find(l=>l.id===id);
-  if(!L){const el=h("section","ln"),cap=h("div","cap",`<span>${esc(a.label)} · ${a.cap}</span>`),cc=h("div","cc"),mx=h("button","x","⤢"),x=h("button","x","×"),body=h("div","bd");mx.setAttribute("aria-label","Maximise "+a.label);x.setAttribute("aria-label","Close "+a.label);mx.onclick=()=>maxi(id);x.onclick=()=>close(id);cc.append(mx,x);cap.append(cc);el.append(cap,body);el.setAttribute("aria-label",a.label);L={id,el,body,mx};st.open.push(L);lanes.append(el);a.render(body,L)}
+  if(!L){const el=h("section","ln"),cap=h("div","cap",`<span>${esc(a.label)} · ${a.cap}</span>`),cc=h("div","cc"),mx=h("button","x","⤢"),x=h("button","x","×"),body=h("div","bd");mx.setAttribute("aria-label","Maximise "+a.label);x.setAttribute("aria-label","Close "+a.label);mx.onclick=()=>maxi(id);x.onclick=()=>close(id);cc.append(mx,x);cap.append(cc);el.append(cap,body);el.setAttribute("aria-label",a.label);L={id,el,body,mx};st.open.push(L);lanes.append(el);try{a.render(body,L)}catch(e){body.append(h("p","mu","This app hit an error and could not load."));console.error(e)}}
   layout();if(!quiet)setTimeout(()=>go(L),30);return true}
  function close(id){const L=st.open.find(l=>l.id===id);if(!L)return;L.stop&&L.stop();L.el.remove();st.open=st.open.filter(l=>l!==L);layout()}
  function sync(){st.open.forEach(l=>lanes.append(l.el));layout()}
@@ -99,9 +100,9 @@ MWD.start=C=>{
  ["home"].concat(C.chips).forEach(n=>{const c=h("button","chip",n==="home"?"Home":esc(APPS[n].label));c.type="button";c.onclick=()=>n==="home"?showHome():(open(n),showHome(0));$("#chips").append(c)});
  addEventListener("keydown",e=>{if(e.altKey&&e.code==="Space"||(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))){e.preventDefault();cmd.focus()}else if(e.altKey&&e.key==="h")showHome();else if(e.key==="Escape"){const m=st.open.find(l=>l.el.classList.contains("max"));if(!home.hidden)showHome(0);else if(m)maxi(m.id);cmd.blur()}else if(e.key==="F11"){e.preventDefault();MWD.full()}});
  lanes.addEventListener("scroll",mark,{passive:true});addEventListener("resize",layout);
- function clk(){$("#clk").textContent=new Date().toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:!!cfg.h12}).replace(",","")}setInterval(clk,15000);
+ function clk(){$("#clk").textContent=new Date().toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:!!cfg.h12}).replace(",","");const tt=home.querySelector(".t");if(tt)tt.textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:!!cfg.h12})}setInterval(clk,15000);
  applyCfg();
- const boot=$("#boot"),start=()=>{boot.classList.add("off");if(!Q.has("nofull"))MWD.full();layoutTo((Q.get("open")||C.open.join(",")).split(","));if(!Q.has("nohome"))showHome(1)};
+ const boot=$("#boot"),start=()=>{boot.classList.add("off");if(!Q.has("nofull"))MWD.full();layoutTo(Q.get("open")?Q.get("open").split(","):resume&&resume.length?resume:C.open);if(!Q.has("nohome"))showHome(1)};
  if(Q.has("noboot")){boot.remove();start()}else{let i=0;const tick=()=>{if(i<C.boot.length){boot.innerHTML+=C.boot[i++]+"<br>";setTimeout(tick,i<C.boot.length-1?260:0)}};tick();
   boot.onclick=boot.onkeydown=e=>{if(e.type==="click"||e.key==="Enter"||e.key==="Space"||e.key===" "){boot.onclick=boot.onkeydown=null;start()}}}
  layout();

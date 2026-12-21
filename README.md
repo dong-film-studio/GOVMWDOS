@@ -34,3 +34,12 @@ Press **MWD·GOV** (top left), the Home chip, or `Alt+H`. Tap a feed to launch i
 ## v0.4
 Every counter is now at full-invasion scale and keeps ticking: billions of entities, contacts, reports and recorded casualties, shown as full digits on the maps. Most points sit on the dark hemisphere, with a thin scatter in daylight.
 Pod image: put `pod.png` in `assets/`. It is used in Pod comparison, as the dormant objects on Radar and in Evolution.
+
+## v0.5: one world model
+Every screen reads the same model, so the numbers always agree.
+- 8.3 billion people. Each country is capped at 75% missing or dead.
+- About 3.0 billion involved when the scientist calls (T+0), about 5.0 billion ten minutes later, then slowing toward the cap.
+- The UK is still in daylight: a few hundred cases at T+0 (London is a handful of those). The US is in the tens of millions and growing fastest.
+- Categories: missing 58%, fatalities 42%, reanimated is 30% of fatalities, military is 0.8% of fatalities.
+- **Regional totals** lists every country. **Console** has a scenario clock with jumps to the start of the call, +5 min and +10 min, plus pause and speed.
+- The LEO-OBS-7 lidar scan is in `assets/` and used in Pod comparison, with the cut-out as the dormant objects on Radar.
