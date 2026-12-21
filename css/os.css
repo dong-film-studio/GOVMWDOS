@@ -73,3 +73,18 @@ canvas.map{width:100%;flex:1;min-height:0;border:1px solid var(--ln);display:blo
 input[type=color]{width:44px;height:44px;border:1px solid #3A4350;background:none;padding:2px;vertical-align:middle;border-radius:var(--rad,4px);margin:0 8px 8px 0}
 .hg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 @media (max-width:860px){.hg{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.vid{display:flex;gap:14px;width:100%;padding:10px 0;border-bottom:1px solid var(--ln);align-items:center}
+.th{flex:none;width:112px;aspect-ratio:16/9;display:flex;align-items:flex-end;justify-content:flex-end;padding:4px 6px;font-size:11px;background:linear-gradient(135deg,#242B34,#12161B);border-radius:var(--rad,4px);color:#E8E4DA}
+.vt{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.35}
+.player{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--mu);border:1px solid var(--ln);margin:12px 0}
+.bar{height:4px;background:var(--ln);overflow:hidden;margin-top:16px}.bar i{display:block;width:25%;height:100%;background:var(--ac);animation:sl 1.8s linear infinite}
+@keyframes sl{from{transform:translateX(-100%)}to{transform:translateX(420%)}}
+.bgl{font:600 44px/1 "IBM Plex Sans",sans-serif;text-align:center;margin:28px 0 20px;letter-spacing:-.02em}
+.res{padding:14px 0;border-bottom:1px solid var(--ln);line-height:1.45}.rt{font-size:17px;color:#6FA8FF}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal span{padding:12px 0;border-radius:var(--rad,4px)}.cal .on{background:var(--ac);color:#14171C}
+.cd{font-size:34px;padding:16px 0;text-align:right;min-height:72px;overflow-wrap:anywhere}
+.ck{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ck .chip{margin:0;justify-content:center}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.pi{aspect-ratio:1;display:flex;align-items:flex-end;padding:6px;font-size:11px;color:var(--mu);border-radius:var(--rad,4px)}
+.tm{flex:1;overflow:auto;min-height:40vh;line-height:1.7;font-size:13px;user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.4}}
